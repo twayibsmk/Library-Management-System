@@ -1,7 +1,5 @@
 # Library Management System
 
-[![CI](https://github.com/twayibsmk/Library-Management-System/actions/workflows/ci.yml/badge.svg)](https://github.com/twayibsmk/Library-Management-System/actions/workflows/ci.yml)
-
 Mini project by Suhaas S, Twayib K and Siddharth K.
 Built with Node.js, Express and MongoDB. The web pages are plain HTML, CSS and JavaScript, so there is nothing to build.
 
