@@ -32,8 +32,8 @@ router.get('/', async (req, res) => {
     Transaction.find({ student: req.user.id, returnDate: null, book: { $in: ids } }),
     BorrowRequest.find({ student: req.user.id, book: { $in: ids }, status: 'pending' }),
   ]);
-  res.json(books.map(b => {
-    const rule = copyRule(b);
+  res.json(await Promise.all(books.map(async b => {
+    const rule = await copyRule(b, req.user.id);
     const borrowedByMe   = myLoans.some(t => String(t.book) === String(b._id));
     const requestedByMe  = myRequests.some(r => String(r.book) === String(b._id));
     return {
@@ -42,7 +42,7 @@ router.get('/', async (req, res) => {
       requestedByMe,
       canBorrow: rule.ok && !borrowedByMe && !requestedByMe,
     };
-  }));
+  })));
 });
 
 // GET /api/books/categories

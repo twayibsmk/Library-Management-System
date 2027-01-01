@@ -18,9 +18,16 @@ function fail(status, message) {
 }
 
 // Can this member take a copy right now?
-// Simple rule: if at least one copy is on the shelf, anyone can borrow it.
-function copyRule(book) {
+// Free copies are held for the people who reserved first, in the order they reserved.
+async function copyRule(book, memberId) {
   if (book.availableCopies <= 0) return { ok: false, reason: 'No copies are free right now. Reserve it instead.' };
+
+  const queue = await Reservation.find({ book: book._id, status: 'active' }).sort({ createdAt: 1, _id: 1 });
+  const place = queue.findIndex(r => String(r.student) === String(memberId));
+  const ahead = place === -1 ? queue.length : place; // no reservation = behind everyone waiting
+  if (ahead >= book.availableCopies) {
+    return { ok: false, reason: 'The free copies are reserved for members who were waiting first.' };
+  }
   return { ok: true };
 }
 
@@ -47,7 +54,7 @@ async function borrowBook(member, bookId) {
   if (!book) fail(404, 'Book not found.');
 
   await checkMember(member, bookId);
-  const rule = copyRule(book);
+  const rule = await copyRule(book, member._id);
   if (!rule.ok) fail(400, rule.reason);
 
   // Take one copy only if one is free. Doing it in one step stops two people
